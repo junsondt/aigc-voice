@@ -1,0 +1,37 @@
+{
+  "id": "aigc-voice",
+  "name": "AI 配音",
+  "version": "0.1.0",
+  "main": "index.ts",
+  "summary": "用授权录音的音色朗读文字，或者生成多人对白",
+  "configSchema": {
+    "scope": "agent",
+    "fields": [
+      {
+        "key": "apiToken",
+        "label": "访问令牌（Ascent API Key）",
+        "type": "secret",
+        "required": true,
+        "placeholder": "sk- 开头，在 Ascent 控制台创建"
+      },
+      {
+        "key": "apiBaseUrl",
+        "label": "生成服务地址（不填则用官方地址）",
+        "type": "text",
+        "required": false,
+        "placeholder": "https://api-generate.creator.ascent-ai.cn/api/v1",
+        "validation": {
+          "pattern": "^(https?://.*)?$",
+          "message": "要以 http:// 或 https:// 开头"
+        }
+      },
+      {
+        "key": "waitMinutes",
+        "label": "最多等待几分钟（1～40，不填则 10），超过后先返回任务编号",
+        "type": "number",
+        "required": false,
+        "default": 10
+      }
+    ]
+  }
+}
