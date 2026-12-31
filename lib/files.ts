@@ -50,11 +50,15 @@ export function sniff(bytes: Uint8Array, kind: MediaKind): { contentType: string
   return undefined;
 }
 
-/** 从工作区读取参考文件。只接受工作区里的路径，不接受网址。 */
-export async function readReferences(ctx: ToolCallContext, paths: string[], kind: MediaKind): Promise<Asset[]> {
+/** 从工作区读取参考文件。只接受工作区里的路径，不接受网址。插件自带的素材已经读好，原样放回原来的位置。 */
+export async function readReferences(ctx: ToolCallContext, references: (string | Asset)[], kind: MediaKind): Promise<Asset[]> {
   const assets: Asset[] = [];
   let total = 0;
-  for (const path of paths) {
+  for (const path of references) {
+    if (typeof path !== 'string') {
+      assets.push(path);
+      continue;
+    }
     if (/^[a-z][a-z0-9+.-]*:\/\//i.test(path)) {
       throw new FileProblem('参考文件只能用当前对话工作区里的文件，不能用网址。请让用户先把文件上传到对话里。');
     }

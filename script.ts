@@ -1,5 +1,5 @@
 export interface DialogueLine {
-  /** 从 1 开始，对应参考录音的顺序。 */
+  /** 从 1 开始，对应声音的顺序。 */
   speaker: number;
   text: string;
   style?: string;
@@ -20,7 +20,7 @@ export function dialogueScript(lines: DialogueLine[], speakers: number): { promp
   const spoken = new Set<number>();
   const rows: string[] = [];
   for (const line of lines) {
-    if (line.speaker > speakers) return { problem: `台词里有角色 ${line.speaker}，但只有 ${speakers} 段参考录音。` };
+    if (line.speaker > speakers) return { problem: `台词里有角色 ${line.speaker}，但只有 ${speakers} 个声音。` };
     const row = spokenLine(line.text, line.style);
     if (!row) return { problem: `角色 ${line.speaker} 有一句台词是空的。` };
     spoken.add(line.speaker);

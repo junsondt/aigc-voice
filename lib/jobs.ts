@@ -56,7 +56,8 @@ export interface GenerateRequest {
   prompt: string;
   images?: string[];
   videos?: string[];
-  audios?: string[];
+  /** 工作区里的路径，或者插件自带的素材。 */
+  audios?: (string | Asset)[];
   duration?: number;
   ratio?: string;
   resolution?: string;
@@ -268,7 +269,7 @@ export async function generate(api: ClawPluginApi, kind: PluginKind, input: Gene
     const images = await readReferences(ctx, input.images ?? [], 'image');
     const videos = await readReferences(ctx, input.videos ?? [], 'video');
     const audios = await readReferences(ctx, input.audios ?? [], 'audio');
-    const references = images.length + videos.length + audios.length;
+    const own = [...(input.images ?? []), ...(input.videos ?? []), ...(input.audios ?? [])].filter((item) => typeof item === 'string').length;
 
     if (input.optimize) spec.prompt = await optimizePrompt(config, spec, counts, stop);
     if (Buffer.byteLength(spec.prompt) > MAX_PROMPT_BYTES) return '内容太长了，请缩短或分成几次生成。没有提交，也没有收费。';
@@ -285,7 +286,7 @@ export async function generate(api: ClawPluginApi, kind: PluginKind, input: Gene
       `生成${kind.noun}${count > 1 ? ` ×${count}` : ''}，预计 ${yuan(unit * count)}。模型 ${model.label}${shape ? `，${shape}` : ''}。内容：${title}`,
       [
         '费用从公司的 Ascent 账号扣除，提交后不能撤销。',
-        references ? `${references} 个参考文件会上传到 Ascent。` : '',
+        own ? `${own} 个参考文件会上传到 Ascent。` : '',
         input.mustConfirm ?? '',
       ],
       Boolean(input.mustConfirm),
