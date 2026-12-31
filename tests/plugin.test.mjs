@@ -61,7 +61,7 @@ test('自带声音：配置选项、文件和格式一致', async () => {
   assert.deepEqual(fields.find((field) => field.key === 'defaultVoice').options.map((item) => item.value), names);
   const { sniff } = await import('../lib/files.ts');
   const { audios } = await resolveVoices(names);
-  assert.equal(new Set(audios.map((item) => item.bytes.toString('base64'))).size, 15);
+  assert.equal(new Set(audios.map((item) => item.bytes.toString('base64'))).size, 30);
   for (const item of audios) assert.equal(sniff(item.bytes, 'audio').extension, 'mp3');
 });
 
