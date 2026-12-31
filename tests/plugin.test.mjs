@@ -40,17 +40,17 @@ test('配音：不指定声音时用默认声音，不问授权', async () => {
   const first = await p.run('avoc_speak', { text: '你好' });
   assert.match(first.result, /已生成/);
   assert.equal(first.prompts.length, 0);
-  assert.ok(uploaded()[0].includes(sample('female-steady')));
-  assert.match((await p.run('avoc_speak', { text: '你好', voice: '男声低沉' }, { triggeredByCron: true })).result, /已生成/);
-  assert.ok(uploaded()[1].includes(sample('male-low')));
+  assert.ok(uploaded()[0].includes(sample('f01')));
+  assert.match((await p.run('avoc_speak', { text: '你好', voice: '男声电台' }, { triggeredByCron: true })).result, /已生成/);
+  assert.ok(uploaded()[1].includes(sample('m05')));
   assert.match((await p.run('avoc_speak', { text: '你好', voice: '机器人' })).result, /没有叫“机器人”的声音/);
   assert.equal(paid(), 2);
 });
 
 test('配音：管理员能换默认声音，默认仍要确认费用', async () => {
-  const p = await loadPlugin(ascent.url, { defaultVoice: '女声·明快' });
+  const p = await loadPlugin(ascent.url, { defaultVoice: '女声·宣传片' });
   const { prompts } = await p.run('avoc_speak', { text: '你好' });
-  assert.match(prompts[0].commandSummary, /（女声·明快）你好/);
+  assert.match(prompts[0].commandSummary, /（女声·宣传片）你好/);
   assert.doesNotMatch(prompts[0].riskNote, /授权|参考文件/);
 });
 
@@ -61,7 +61,7 @@ test('自带声音：配置选项、文件和格式一致', async () => {
   assert.deepEqual(fields.find((field) => field.key === 'defaultVoice').options.map((item) => item.value), names);
   const { sniff } = await import('../lib/files.ts');
   const { audios } = await resolveVoices(names);
-  assert.equal(new Set(audios.map((item) => item.bytes.toString('base64'))).size, 10);
+  assert.equal(new Set(audios.map((item) => item.bytes.toString('base64'))).size, 15);
   for (const item of audios) assert.equal(sniff(item.bytes, 'audio').extension, 'mp3');
 });
 
@@ -70,10 +70,10 @@ test('多人对白：不传声音时用自带声音，也能和录音混用', as
   const lines = [{ speaker: 1, text: '你好' }, { speaker: 2, text: '你好呀' }];
   assert.equal((await p.run('avoc_dialogue', { lines })).prompts.length, 0);
   assert.equal(ascent.state.submissions[0].body.audios.length, 2);
-  const mixed = await p.run('avoc_dialogue', { voices: ['files/uploads/v.wav', '男声·自然'], lines });
+  const mixed = await p.run('avoc_dialogue', { voices: ['files/uploads/v.wav', '男声·纪录片'], lines });
   assert.match(mixed.prompts[0].riskNote, /1 个参考文件会上传[\s\S]*说话人的授权/);
   const [own, preset] = ascent.state.storage.filter((item) => item.method === 'POST').slice(-2).map((item) => item.body);
-  assert.ok(own.includes(WAV) && preset.includes(readFileSync('voices/male-natural.mp3')));
+  assert.ok(own.includes(WAV) && preset.includes(readFileSync('voices/m02.mp3')));
   assert.equal(paid(), 2);
 });
 

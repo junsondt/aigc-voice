@@ -1,24 +1,29 @@
-// 插件自带的声音。录音由开源模型合成，来源和许可见 voices/README.md。
+// 插件自带的声音，由开源模型按文字描述合成，来源和许可见 voices/README.md。
 import { readFile } from 'node:fs/promises';
 import type { Asset } from './lib/ascent';
 
-/** 名字按实测的音高和语速取，同时是 AI 选声音的依据。 */
+/** 名字按适合的用途取，同时是 AI 选声音的依据。 */
 const VOICES: Record<string, string> = {
-  '女声·平稳': 'female-steady',
-  '女声·明快': 'female-bright',
-  '女声·低沉': 'female-low',
-  '女声·舒缓': 'female-gentle',
-  '女声·高亮': 'female-high',
-  '男声·自然': 'male-natural',
-  '男声·低沉': 'male-low',
-  '男声·利落': 'male-brisk',
-  '男声·舒缓': 'male-gentle',
-  '男声·高亮': 'male-high',
+  '男童·活泼': 'c01',
+  '女童·活泼': 'c02',
+  '女童·乖巧': 'c03',
+  '女声·新闻': 'f01',
+  '女声·纪录片': 'f02',
+  '女声·宣传片': 'f03',
+  '女声·专题': 'f04',
+  '女声·老年': 'f07',
+  '女声·慈祥奶奶': 'f08',
+  '男声·新闻': 'm01',
+  '男声·纪录片': 'm02',
+  '男声·宣传片': 'm03',
+  '男声·电台': 'm05',
+  '男声·老年': 'm07',
+  '男声·老者说书': 'm08',
 };
 
 export const VOICE_NAMES = Object.keys(VOICES).join('、');
-export const SPEAK_DEFAULT = '女声·平稳';
-export const DIALOGUE_DEFAULTS = ['女声·平稳', '男声·自然', '女声·明快'];
+export const SPEAK_DEFAULT = '女声·新闻';
+export const DIALOGUE_DEFAULTS = ['女声·专题', '男声·新闻', '男声·电台'];
 
 /** 用户和 AI 常把间隔号写成别的符号或者省略。 */
 const plain = (name: string) => name.replace(/[\s·・•.\-—_]/g, '');
